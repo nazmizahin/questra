@@ -1,10 +1,11 @@
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { betterAuth } from "better-auth";
-import {
+import { 
   APIError,
   createAuthMiddleware,
 } from "better-auth/api";
+import { sendVerificationEmail } from "@/lib/email";
 
 export function getAuth() {
   // Get the Cloudflare environment for this request
@@ -32,6 +33,16 @@ export function getAuth() {
     // Email and password registration
     emailAndPassword: {
       enabled: true,
+    },
+
+    // Email verification delivery
+    emailVerification: {
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendVerificationEmail({
+          to: user.email,
+          url,
+        });
+      },
     },
 
     // Restrict new registrations to IIUM students
