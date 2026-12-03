@@ -34,7 +34,14 @@
 	"observability": {
 		"enabled": true
 	},
-	"upload_source_maps": true
+	"upload_source_maps": true,
+	"d1_databases": [
+		{
+			"binding": "questra_db",
+			"database_name": "questra-db",
+			"database_id": "48ad6d1d-0376-4bef-beb6-31e09500a6d6"
+		}
+	]
 	/**
 	 * Smart Placement
 	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
