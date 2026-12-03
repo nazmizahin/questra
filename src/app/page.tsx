@@ -87,41 +87,33 @@ export default function Home() {
           </nav>
 
           {/* Top-right account area */}
-          <div className="flex items-center gap-3">
-            <a
-              href="#post"
-              className="rounded-full bg-[#c5f36b] px-4 py-2.5 text-sm font-bold transition hover:bg-[#b4e45a]"
-            >
-              <span className="hidden sm:inline">+ Post a Quest</span>
-              <span className="sm:hidden">+ Post</span>
-            </a>
-
-            {isLoggedIn ? (
-              <a
-                href="#profile"
-                aria-label="My Profile"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-[#eaf7d8] text-[#598b20] transition hover:bg-[#dff0c7]"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  className="h-5 w-5"
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                </svg>
-              </a>
-            ) : (
-              <a
-                href="#login"
-                className="hidden rounded-full border border-gray-200 px-4 py-2.5 text-sm font-semibold transition hover:bg-gray-50 sm:inline-flex"
-              >
-                Log in
-              </a>
-            )}
-          </div>
+		  <div className="flex items-center gap-3">
+  			{isLoggedIn ? (
+    			<a
+      				href="#profile"
+      				aria-label="My Profile"
+      				className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-[#eaf7d8] text-[#598b20] transition hover:bg-[#dff0c7]"
+      			>
+      				<svg
+        				viewBox="0 0 24 24"
+        				fill="none"
+        				stroke="currentColor"
+        				strokeWidth="1.8"
+        				className="h-5 w-5"
+      				>
+        				<circle cx="12" cy="8" r="4" />
+        				<path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+      				</svg>
+    			</a>
+  			) : (
+    			<a
+      				href="#login"
+      				className="rounded-full bg-[#c5f36b] px-5 py-2.5 text-sm font-bold text-[#192b20] transition hover:bg-[#b4e45a]"
+    			>
+      				Log in
+    			</a>
+  			)}
+		</div>
         </div>
       </header>
 
@@ -131,10 +123,6 @@ export default function Home() {
         {/* Hero section with How Questra Works */}
         <section className="relative overflow-hidden rounded-3xl bg-[#192b20] p-7 text-white sm:p-10">
           <div className="relative z-10">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-[#d2f79d]">
-              <span className="h-2 w-2 rounded-full bg-[#c5f36b]" />
-              YOUR CAMPUS, YOUR COMMUNITY
-            </div>
 
             <h1 className="max-w-2xl text-4xl font-black leading-tight tracking-tight sm:text-5xl">
               Got a task?
