@@ -49,7 +49,7 @@ const navigation = [
   { label: "Messages", href: "#messages", icon: "✉" },
   { label: "Post", href: "#post", icon: "+" },
   { label: "Activities", href: "#activities", icon: "▤" },
-  { label: "Profile", href: "#profile", icon: "◉" },
+  { label: "Notifications", href: "#notifications", icon: "🔔" },
 ];
 
   export default async function Home() {
@@ -89,14 +89,14 @@ const navigation = [
               Messages
             </a>
             <a href="#post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
-              Post SideQuest
+              Post
             </a>
             <a href="#activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
               Activities
             </a>
-			<a href="#profile" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
-			  Profile
-			</a>
+			      <a href="#notifications" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
+			        Notifications
+			      </a>
           </nav>
 
 
