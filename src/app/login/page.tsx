@@ -1,21 +1,12 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
-  const router = useRouter();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [verificationLoading, setVerificationLoading] = useState(false);
-  const [verificationMessage, setVerificationMessage] = useState("");
 
   async function handleGoogleSignIn() {
     setError("");
@@ -39,80 +30,6 @@ export default function LoginPage() {
     }
   }
 
-  async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    setVerificationMessage("");
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (!/^[^\s@]+@live\.iium\.edu\.my$/.test(normalizedEmail)) {
-      setError("Please use your @live.iium.edu.my email address.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const { error: authError } = await authClient.signIn.email({
-        email: normalizedEmail,
-        password,
-      });
-
-      if (authError) {
-        setError(
-          authError.message || "Invalid email or password. Please try again."
-        );
-        return;
-      }
-
-      router.push("/");
-      router.refresh();
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleResendVerification() {
-    setVerificationMessage("");
-    setError("");
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (!/^[^\s@]+@live\.iium\.edu\.my$/.test(normalizedEmail)) {
-      setError("Please enter your @live.iium.edu.my email address first.");
-      return;
-    }
-
-    setVerificationLoading(true);
-
-    try {
-      const { error: verificationError } =
-        await authClient.sendVerificationEmail({
-          email: normalizedEmail,
-          callbackURL: "/",
-        });
-
-      if (verificationError) {
-        setError(
-          verificationError.message ||
-            "Unable to send verification email. Please try again."
-        );
-        return;
-      }
-
-      setVerificationMessage(
-        "Verification email requested. Please check your Outlook inbox and Junk Email folder."
-      );
-    } catch {
-      setError("Something went wrong. Please try again.");
-    } finally {
-      setVerificationLoading(false);
-    }
-  }
-
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f9fbf6] px-4 py-12">
       <div className="w-full max-w-md">
@@ -133,11 +50,10 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Google Sign-In */}
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={googleLoading || loading || verificationLoading}
+            disabled={googleLoading}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg
@@ -165,92 +81,22 @@ export default function LoginPage() {
                 transform="translate(0 -4)"
               />
             </svg>
+
             {googleLoading ? "Connecting to Google..." : "Continue with Google"}
           </button>
 
-          <div className="my-6 flex items-center gap-4">
-            <div className="h-px flex-1 bg-gray-200" />
-            <span className="text-xs font-medium text-gray-400">
-              OR LOG IN WITH EMAIL
-            </span>
-            <div className="h-px flex-1 bg-gray-200" />
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-semibold text-gray-700"
-              >
-                IIUM email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                placeholder="yourname@live.iium.edu.my"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#77a92d] focus:ring-2 focus:ring-[#77a92d]/15"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-semibold text-gray-700"
-              >
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#77a92d] focus:ring-2 focus:ring-[#77a92d]/15"
-              />
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
-              >
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading || googleLoading || verificationLoading}
-              className="w-full rounded-xl bg-[#77a92d] px-4 py-3.5 text-sm font-bold text-white transition hover:bg-[#669425] disabled:cursor-not-allowed disabled:opacity-60"
+          {error && (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
             >
-              {loading ? "Logging in..." : "Log in"}
-            </button>
-          </form>
+              {error}
+            </div>
+          )}
 
-          <div className="mt-4 space-y-3">
-            <button
-              type="button"
-              onClick={handleResendVerification}
-              disabled={verificationLoading || loading || googleLoading}
-              className="w-full rounded-xl border border-[#77a92d] px-4 py-3 text-sm font-bold text-[#77a92d] transition hover:bg-[#77a92d]/5 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {verificationLoading
-                ? "Sending verification email..."
-                : "Resend verification email"}
-            </button>
-
-            {verificationMessage && (
-              <p role="status" className="text-center text-sm text-green-600">
-                {verificationMessage}
-              </p>
-            )}
-          </div>
+          <p className="mt-5 text-center text-xs text-gray-400">
+            Sign in using your verified @student.iium.edu.my Google account.
+          </p>
 
           <p className="mt-7 text-center text-sm text-gray-500">
             Don't have an account?{" "}

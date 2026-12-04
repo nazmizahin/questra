@@ -1,11 +1,5 @@
-
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { betterAuth } from "better-auth";
-import {
-  APIError,
-  createAuthMiddleware,
-} from "better-auth/api";
-import { sendVerificationEmail } from "@/lib/email";
 
 export function getAuth() {
   const { env } = getCloudflareContext();
@@ -32,8 +26,9 @@ export function getAuth() {
     secret,
     baseURL,
 
+    // Email/password authentication is disabled
     emailAndPassword: {
-      enabled: true,
+      enabled: false,
     },
 
     // Google OAuth authentication
@@ -73,51 +68,6 @@ export function getAuth() {
           };
         }
       },
-    },
-
-    // Existing email verification delivery
-    emailVerification: {
-      sendOnSignUp: true,
-      sendVerificationEmail: async ({ user, url }) => {
-        await sendVerificationEmail({
-          to: user.email,
-          url,
-        });
-      },
-    },
-
-    // Keep existing email/password registration restriction for now
-    hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/sign-up/email") {
-          return;
-        }
-
-        const email =
-          typeof ctx.body?.email === "string"
-            ? ctx.body.email.trim().toLowerCase()
-            : "";
-
-        const isValidIIUMEmail =
-          /^[^\s@]+@live\.iium\.edu\.my$/.test(email);
-
-        if (!isValidIIUMEmail) {
-          throw new APIError("BAD_REQUEST", {
-            message:
-              "Please register using your @live.iium.edu.my university email address.",
-          });
-        }
-
-        return {
-          context: {
-            ...ctx,
-            body: {
-              ...ctx.body,
-              email,
-            },
-          },
-        };
-      }),
     },
   });
 }
