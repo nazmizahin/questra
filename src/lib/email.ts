@@ -18,7 +18,7 @@ export async function sendVerificationEmail({
   const resend = new Resend(apiKey);
 
   const { error } = await resend.emails.send({
-    from: "Questra <onboarding@resend.dev>",
+    from: "Questra <verify@mail.questra.my>",
     to,
     subject: "Verify your Questra account",
     html: `
