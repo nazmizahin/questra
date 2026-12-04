@@ -1,3 +1,5 @@
+import { headers } from "next/headers";
+import { getAuth } from "@/lib/auth";
 
 const quests = [
   {
@@ -49,11 +51,14 @@ const navigation = [
   { label: "Profile", href: "#profile", icon: "◉" },
 ];
 
-// Temporary login state.
-// We will connect this to Better Auth later.
-const isLoggedIn = false;
+  export default async function Home() {
+  const auth = getAuth();
 
-export default function Home() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  const isLoggedIn = !!session;
   return (
     <main
       id="home"
