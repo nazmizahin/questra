@@ -12,6 +12,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [verificationLoading, setVerificationLoading] = useState(false);
+const [verificationMessage, setVerificationMessage] = useState("");
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,6 +49,44 @@ export default function LoginPage() {
       setLoading(false);
     }
   }
+
+  async function handleResendVerification() {
+  setVerificationMessage("");
+  setError("");
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!/^[^\s@]+@live\.iium\.edu\.my$/.test(normalizedEmail)) {
+    setError("Please enter your @live.iium.edu.my email address first.");
+    return;
+  }
+
+  setVerificationLoading(true);
+
+  try {
+    const { error: verificationError } =
+      await authClient.sendVerificationEmail({
+        email: normalizedEmail,
+        callbackURL: "/",
+      });
+
+    if (verificationError) {
+      setError(
+        verificationError.message ||
+          "Unable to send verification email. Please try again."
+      );
+      return;
+    }
+
+    setVerificationMessage(
+      "Verification email requested. Please check your Outlook inbox and Junk Email folder."
+    );
+  } catch {
+    setError("Something went wrong. Please try again.");
+  } finally {
+    setVerificationLoading(false);
+  }
+}
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f9fbf6] px-4 py-12">
@@ -124,6 +164,25 @@ export default function LoginPage() {
               {loading ? "Logging in..." : "Log in"}
             </button>
           </form>
+
+          <div className="mt-4 space-y-3">
+    <button
+    type="button"
+    onClick={handleResendVerification}
+    disabled={verificationLoading}
+    className="w-full rounded-xl border border-[#77a92d] px-4 py-3 text-sm font-bold text-[#77a92d] transition hover:bg-[#77a92d]/5 disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    {verificationLoading
+      ? "Sending verification email..."
+      : "Resend verification email"}
+  </button>
+
+  {verificationMessage && (
+    <p role="status" className="text-center text-sm text-green-600">
+      {verificationMessage}
+    </p>
+  )}
+</div>
 
           <p className="mt-7 text-center text-sm text-gray-500">
             Don't have an account?{" "}
