@@ -37,6 +37,7 @@ export function getAuth() {
 
     // Email verification delivery
     emailVerification: {
+      sendOnSignUp: true,
       sendVerificationEmail: async ({ user, url }) => {
         await sendVerificationEmail({
           to: user.email,
