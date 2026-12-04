@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
+import AccountMenu from "@/components/account-menu";
 
 const quests = [
   {
@@ -52,13 +53,16 @@ const navigation = [
 ];
 
   export default async function Home() {
+  const requestHeaders = await headers();
+
   const auth = getAuth();
 
   const session = await auth.api.getSession({
-    headers: await headers(),
+    headers: requestHeaders,
   });
 
   const isLoggedIn = !!session;
+
   return (
     <main
       id="home"
@@ -95,26 +99,15 @@ const navigation = [
 			</a>
           </nav>
 
-          {/* Top-right account area */}
+
+
 		  {/* Top-right account area */}
 <div className="flex items-center gap-3">
-  {isLoggedIn ? (
-    <a
-      href="#profile"
-      aria-label="My Profile"
-      className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-[#eaf7d8] text-[#598b20] transition hover:bg-[#dff0c7]"
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        className="h-5 w-5"
-      >
-        <circle cx="12" cy="8" r="4" />
-        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-      </svg>
-    </a>
+  {session ? (
+    <AccountMenu
+      name={session.user.name}
+      email={session.user.email}
+    />
   ) : (
     <>
       <a
