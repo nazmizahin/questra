@@ -1,53 +1,53 @@
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
 
-const quests = [
-  {
-    id: 1,
-    title: "Help me clean my room",
-    description:
-      "Looking for someone to help tidy up my hostel room. Mainly sweeping, mopping and organising a few things.",
-    category: "Cleaning",
-    payment: "RM25",
-    location: "Mahallah Ali",
-    time: "10 minutes ago",
-    initials: "AF",
-    name: "Ahmad Faris",
-    color: "bg-blue-100 text-blue-700",
-  },
-  {
-    id: 2,
-    title: "Need help with assignment slides",
-    description:
-      "Looking for someone good at Canva to improve my presentation slides. Around 10 slides.",
-    category: "Design",
-    payment: "RM30",
-    location: "Online",
-    time: "35 minutes ago",
-    initials: "SN",
-    name: "Sarah Nadia",
-    color: "bg-pink-100 text-pink-700",
-  },
-  {
-    id: 3,
-    title: "Iron 8 pieces of clothes",
-    description:
-      "Need someone to help iron my clothes before the weekend. I'll provide the iron and everything needed.",
-    category: "Daily Tasks",
-    payment: "RM15",
-    location: "Mahallah Zubair",
-    time: "1 hour ago",
-    initials: "MK",
-    name: "Muhammad Khair",
-    color: "bg-amber-100 text-amber-700",
-  },
-];
+type Quest = {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  payment: number;
+  location: string;
+  taskTime: string;
+  createdAt: number;
+  posterName: string;
+};
+
+function getInitials(name: string) {
+  return name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join("");
+}
+
+function getPostedTime(timestamp: number) {
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.now() - timestamp) / 60000)
+  );
+
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} minutes ago`;
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
+}
 
 const navigation = [
   { label: "Home", href: "#home", icon: "⌂" },
   { label: "Messages", href: "#messages", icon: "✉" },
-  { label: "Post", href: "#post", icon: "+" },
+  { label: "Post", href: "/post", icon: "+" },
   { label: "Activities", href: "#activities", icon: "▤" },
   { label: "Notifications", href: "#notifications", icon: "🔔" },
 ];
@@ -62,6 +62,35 @@ const navigation = [
   });
 
   const isLoggedIn = !!session;
+
+  // Connect to the local Cloudflare D1 database
+const { env } = getCloudflareContext();
+
+const db = env.questra_db;
+
+// Retrieve the latest available SideQuests
+const questResult = await db
+  .prepare(`
+    SELECT
+      quests.id,
+      quests.title,
+      quests.description,
+      quests.category,
+      quests.payment,
+      quests.location,
+      quests.time AS taskTime,
+      quests.createdAt,
+      "user".name AS posterName
+    FROM quests
+    INNER JOIN "user"
+      ON quests.userId = "user".id
+    WHERE quests.status = 'open'
+    ORDER BY quests.createdAt DESC
+    LIMIT 50
+  `)
+  .all<Quest>();
+
+const quests = questResult.results;
 
   return (
     <main
@@ -88,7 +117,7 @@ const navigation = [
 			<a href="#messages" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
               Messages
             </a>
-            <a href="#post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
+            <a href="/post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
               Post
             </a>
             <a href="#activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
@@ -157,7 +186,7 @@ const navigation = [
       </a>
 
       <a
-        href="#post"
+        href="/post"
         className="rounded-full border border-gray-300 px-6 py-3 text-sm font-bold text-[#192b20] transition hover:bg-white"
       >
         Post SideQuest
@@ -184,69 +213,102 @@ const navigation = [
           </div>
         </section>
 
-        {/* Quest cards */}
-        <section className="space-y-4">
-          {quests.map((quest) => (
-            <article
-              key={quest.id}
-              className="rounded-2xl border border-gray-200/80 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0 flex-1">
-                  <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-[#f0f5e9] px-3 py-1 text-xs font-bold text-[#648d35]">
-                      {quest.category}
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      {quest.time}
-                    </span>
-                  </div>
+        
+{/* Quest cards */}
+<section className="space-y-4">
+  {quests.length > 0 ? (
+    quests.map((quest) => (
+      <article
+        key={quest.id}
+        className="rounded-2xl border border-gray-200/80 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[#f0f5e9] px-3 py-1 text-xs font-bold text-[#648d35]">
+                {quest.category}
+              </span>
 
-                  <h3 className="text-lg font-bold tracking-tight">
-                    {quest.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-gray-500">
-                    {quest.description}
-                  </p>
-                </div>
+              <span className="text-xs text-gray-400">
+                Posted {getPostedTime(quest.createdAt)}
+              </span>
+            </div>
 
-                <div className="shrink-0 text-right">
-                  <p className="text-xs font-medium text-gray-400">PAYMENT</p>
-                  <p className="mt-1 text-2xl font-black text-[#659b2c]">
-                    {quest.payment}
-                  </p>
-                </div>
-              </div>
+            <h3 className="text-lg font-bold tracking-tight">
+              {quest.title}
+            </h3>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-black ${quest.color}`}
-                  >
-                    {quest.initials}
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">{quest.name}</p>
-                    <p className="text-xs text-gray-400">
-                      📍 {quest.location}
-                    </p>
-                  </div>
-                </div>
+            <p className="mt-2 text-sm leading-6 text-gray-500">
+              {quest.description}
+            </p>
 
-                <a
-                  href="#apply"
-                  className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
-                >
-                  View Quest →
-                </a>
-              </div>
-            </article>
-          ))}
-        </section>
+            <p className="mt-2 text-xs font-medium text-[#659b2c]">
+              Deadline: {quest.taskTime}
+            </p>
+          </div>
 
-        <p className="py-4 text-center text-xs text-gray-400">
-          You're all caught up! Check back for new Side Quests.
-        </p>
+          <div className="shrink-0 text-right">
+            <p className="text-xs font-medium text-gray-400">
+              PAYMENT
+            </p>
+
+            <p className="mt-1 text-2xl font-black text-[#659b2c]">
+              RM{Number(quest.payment).toFixed(2)}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-xs font-black text-blue-700">
+              {getInitials(quest.posterName)}
+            </div>
+
+            <div>
+              <p className="text-sm font-bold">
+                {quest.posterName}
+              </p>
+
+              <p className="text-xs text-gray-400">
+                Location: {quest.location}
+              </p>
+            </div>
+          </div>
+
+          <a
+            href="#apply"
+            className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
+          >
+            View Quest →
+          </a>
+        </div>
+      </article>
+    ))
+  ) : (
+    <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
+      <h3 className="text-lg font-bold text-gray-800">
+        No SideQuests available yet
+      </h3>
+
+      <p className="mt-2 text-sm text-gray-500">
+        Be the first to post a task and find someone to help!
+      </p>
+
+      <a
+        href="/post"
+        className="mt-5 inline-block rounded-full bg-[#c5f36b] px-6 py-3 text-sm font-bold text-[#192b20] transition hover:bg-[#b4e45a]"
+      >
+        Post a SideQuest
+      </a>
+    </div>
+  )}
+</section>
+
+{quests.length > 0 && (
+  <p className="py-4 text-center text-xs text-gray-400">
+    You're all caught up! Check back for new Side Quests.
+  </p>
+)}
       </div>
 
       {/* Mobile bottom navigation */}
