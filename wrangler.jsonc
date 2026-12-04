@@ -15,6 +15,9 @@
     	"nodejs_compat",
     	"global_fetch_strictly_public"
   	],
+	"vars": {
+  		"BETTER_AUTH_URL": "https://questra.my"
+	},
 	"assets": {
 		"binding": "ASSETS",
 		"directory": ".open-next/assets"
