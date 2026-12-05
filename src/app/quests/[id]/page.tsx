@@ -4,6 +4,8 @@ import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
 import QuestApplicationForm from "@/components/quest-application-form";
+import QuestCancellationButton from "@/components/quest-cancellation-button";
+import QuestDeleteButton from "@/components/quest-delete-button";
 
 type Quest = {
   id: string;
@@ -94,6 +96,20 @@ export default async function QuestDetails({
   if (!quest) {
     notFound();
   }
+
+  // 5. Check whether the current student secured this SideQuest.
+  const acceptedApplication = session
+    ? await db
+        .prepare(`
+          SELECT id
+          FROM quest_applications
+          WHERE questId = ?
+            AND userId = ?
+            AND status = 'accepted'
+        `)
+        .bind(id, session.user.id)
+        .first()
+    : null;
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] pb-16 text-[#17251d]">
@@ -247,14 +263,33 @@ export default async function QuestDetails({
             </div>
           </section>
 
-          <QuestApplicationForm
-            questId={quest.id}
-            email={session?.user.email ?? ""}
-            initialName={session?.user.name ?? ""}
-            isLoggedIn={!!session}
-            isOwner={session?.user.id === quest.userId}
-            isAvailable={quest.status === "open"}
-          />
+                    {session?.user.id === quest.userId ? (
+            quest.status === "open" ? (
+              <QuestDeleteButton questId={quest.id} />
+            ) : (
+              <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+                <h2 className="text-lg font-black text-[#192b20]">
+                  Your SideQuest
+                </h2>
+
+                <p className="mt-2 text-sm text-gray-600">
+                  This SideQuest is currently {quest.status.replace("_", " ")}.
+                  Only open SideQuests can be deleted.
+                </p>
+              </div>
+            )
+          ) : acceptedApplication ? (
+            <QuestCancellationButton questId={quest.id} />
+          ) : (
+            <QuestApplicationForm
+              questId={quest.id}
+              email={session?.user.email ?? ""}
+              initialName={session?.user.name ?? ""}
+              isLoggedIn={!!session}
+              isOwner={false}
+              isAvailable={quest.status === "open"}
+            />
+          )}
         </div>
       </div>
 

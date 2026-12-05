@@ -184,3 +184,108 @@ export async function POST(
     );
   }
 }
+
+
+export async function DELETE(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    // 1. Verify the student is signed in.
+    const auth = getAuth();
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session) {
+      return NextResponse.json(
+        { error: "Please sign in before cancelling your application." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+
+    if (!id || id.length > 100) {
+      return NextResponse.json(
+        { error: "Invalid SideQuest ID." },
+        { status: 400 }
+      );
+    }
+
+    const { env } = getCloudflareContext();
+    const db = env.questra_db;
+    const userId = session.user.id;
+    const now = Date.now();
+
+    // 2. Cancel this student's accepted application.
+    // The quest must still be in progress.
+    const results = await db.batch([
+      db.prepare(`
+        UPDATE quest_applications
+        SET status = 'cancelled',
+            updatedAt = ?
+        WHERE questId = ?
+          AND userId = ?
+          AND status = 'accepted'
+          AND EXISTS (
+            SELECT 1
+            FROM quests
+            WHERE quests.id = quest_applications.questId
+              AND quests.status = 'in_progress'
+          )
+      `).bind(now, id, userId),
+
+      // 3. Reopen the quest only if this cancellation succeeded.
+      db.prepare(`
+        UPDATE quests
+        SET status = 'open',
+            updatedAt = ?
+        WHERE id = ?
+          AND status = 'in_progress'
+          AND EXISTS (
+            SELECT 1
+            FROM quest_applications
+            WHERE quest_applications.questId = quests.id
+              AND quest_applications.userId = ?
+              AND quest_applications.status = 'cancelled'
+              AND quest_applications.updatedAt = ?
+          )
+      `).bind(now, id, userId, now),
+    ]);
+
+    if (results[0].meta.changes !== 1) {
+      return NextResponse.json(
+        {
+          error:
+            "No active application was found. You may have already cancelled this application.",
+        },
+        { status: 409 }
+      );
+    }
+
+    if (results[1].meta.changes !== 1) {
+      console.error("Quest reopening failed:", id);
+
+      return NextResponse.json(
+        { error: "Unable to reopen this SideQuest. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        message:
+          "Your application has been cancelled. This SideQuest is now open again.",
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Failed to cancel quest application:", error);
+
+    return NextResponse.json(
+      { error: "Something went wrong while cancelling your application." },
+      { status: 500 }
+    );
+  }
+}
