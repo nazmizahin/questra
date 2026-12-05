@@ -48,7 +48,7 @@ const navigation = [
   { label: "Home", href: "#home", icon: "⌂" },
   { label: "Messages", href: "#messages", icon: "✉" },
   { label: "Post", href: "/post", icon: "+" },
-  { label: "Activities", href: "#activities", icon: "▤" },
+  { label: "Activities", href: "/activities", icon: "▤" },
   { label: "Notifications", href: "#notifications", icon: "🔔" },
 ];
 
@@ -120,7 +120,7 @@ const quests = questResult.results;
             <a href="/post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
               Post
             </a>
-            <a href="#activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
+            <a href="/activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
               Activities
             </a>
 			      <a href="#notifications" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
