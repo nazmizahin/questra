@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
+import NotificationBell from "@/components/notification-bell";
 
 type Quest = {
   id: string;
@@ -133,10 +134,14 @@ const quests = questResult.results;
 		  {/* Top-right account area */}
 <div className="flex items-center gap-3">
   {session ? (
-    <AccountMenu
-      name={session.user.name}
-      email={session.user.email}
-    />
+    <>
+      <NotificationBell />
+
+      <AccountMenu
+        name={session.user.name}
+        email={session.user.email}
+      />
+    </>
   ) : (
     <>
       <a

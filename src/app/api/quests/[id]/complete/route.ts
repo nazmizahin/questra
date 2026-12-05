@@ -35,22 +35,61 @@ export async function POST(
     // 3. Connect to D1.
     const { env } = getCloudflareContext();
     const db = env.questra_db;
+    const now = Date.now();
+    const notificationId = crypto.randomUUID();
 
-    // 4. Only the original poster can complete an in-progress quest.
-    const result = await db
-      .prepare(`
+    // 4. Complete the SideQuest and notify its accepted applicant.
+    const results = await db.batch([
+      db.prepare(`
         UPDATE quests
         SET status = 'completed',
             updatedAt = ?
         WHERE id = ?
           AND userId = ?
           AND status = 'in_progress'
-      `)
-      .bind(Date.now(), id, session.user.id)
-      .run();
+      `).bind(now, id, session.user.id),
+
+      db.prepare(`
+        INSERT INTO notifications (
+          id,
+          userId,
+          actorId,
+          questId,
+          type,
+          title,
+          message,
+          isRead,
+          createdAt
+        )
+        SELECT
+          ?,
+          quest_applications.userId,
+          quests.userId,
+          quests.id,
+          'job_completed',
+          'SideQuest completed!',
+          'Your SideQuest "' || quests.title || '" has been marked as completed.',
+          0,
+          ?
+        FROM quests
+        INNER JOIN quest_applications
+          ON quest_applications.questId = quests.id
+        WHERE quests.id = ?
+          AND quests.userId = ?
+          AND quests.status = 'completed'
+          AND quests.updatedAt = ?
+          AND quest_applications.status = 'accepted'
+      `).bind(
+        notificationId,
+        now,
+        id,
+        session.user.id,
+        now
+      ),
+    ]);
 
     // 5. Handle unsuccessful updates.
-    if (result.meta.changes !== 1) {
+    if (results[0].meta.changes !== 1) {
       const quest = await db
         .prepare(`
           SELECT userId, status

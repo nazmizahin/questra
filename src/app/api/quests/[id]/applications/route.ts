@@ -86,6 +86,7 @@ export async function POST(
     const db = env.questra_db;
     const now = Date.now();
     const applicationId = crypto.randomUUID();
+    const notificationId = crypto.randomUUID();
 
     // 4. Insert the winning application only if the quest is still open.
     // D1 batch runs these statements transactionally.
@@ -146,6 +147,49 @@ export async function POST(
               AND quest_applications.status = 'accepted'
           )
       `).bind(now, id, userId),
+
+      // 6. Create a notification for the SideQuest poster.
+db.prepare(`
+  INSERT INTO notifications (
+    id,
+    userId,
+    actorId,
+    questId,
+    type,
+    title,
+    message,
+    isRead,
+    createdAt
+  )
+  SELECT
+    ?,
+    quests.userId,
+    ?,
+    quests.id,
+    'application_received',
+    'New application received',
+    ? || ' has applied for your SideQuest "' || quests.title || '".',
+    0,
+    ?
+  FROM quests
+  INNER JOIN quest_applications
+    ON quest_applications.questId = quests.id
+  WHERE quests.id = ?
+    AND quests.status = 'in_progress'
+    AND quest_applications.id = ?
+    AND quest_applications.userId = ?
+    AND quest_applications.status = 'accepted'
+    AND quest_applications.updatedAt = ?
+`).bind(
+  notificationId,
+  userId,
+  fullName,
+  now,
+  id,
+  applicationId,
+  userId,
+  now
+),
     ]);
 
     // 6. Check whether this student secured the job.
@@ -217,6 +261,7 @@ export async function DELETE(
     const db = env.questra_db;
     const userId = session.user.id;
     const now = Date.now();
+    const notificationId = crypto.randomUUID();
 
     // 2. Cancel this student's accepted application.
     // The quest must still be in progress.
@@ -251,7 +296,50 @@ export async function DELETE(
               AND quest_applications.status = 'cancelled'
               AND quest_applications.updatedAt = ?
           )
+      
       `).bind(now, id, userId, now),
+
+      // 4. Notify the SideQuest poster about the cancellation.
+      db.prepare(`
+        INSERT INTO notifications (
+          id,
+          userId,
+          actorId,
+          questId,
+          type,
+          title,
+          message,
+          isRead,
+          createdAt
+        )
+        SELECT
+          ?,
+          quests.userId,
+          ?,
+          quests.id,
+          'job_cancelled',
+          'SideQuest application cancelled',
+          'The accepted applicant has cancelled their application for your SideQuest "' || quests.title || '".',
+          0,
+          ?
+        FROM quests
+        INNER JOIN quest_applications
+          ON quest_applications.questId = quests.id
+        WHERE quests.id = ?
+          AND quests.status = 'open'
+          AND quests.updatedAt = ?
+          AND quest_applications.userId = ?
+          AND quest_applications.status = 'cancelled'
+          AND quest_applications.updatedAt = ?
+      `).bind(
+        notificationId,
+        userId,
+        now,
+        id,
+        now,
+        userId,
+        now
+      ),
     ]);
 
     if (results[0].meta.changes !== 1) {
