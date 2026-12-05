@@ -276,11 +276,11 @@ const quests = questResult.results;
           </div>
 
           <a
-            href="#apply"
-            className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
-          >
-            View Quest →
-          </a>
+  href={`/quests/${quest.id}`}
+  className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
+>
+  View Quest →
+</a>
         </div>
       </article>
     ))
