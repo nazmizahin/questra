@@ -6,6 +6,7 @@ import AccountMenu from "@/components/account-menu";
 import QuestApplicationForm from "@/components/quest-application-form";
 import QuestCancellationButton from "@/components/quest-cancellation-button";
 import QuestDeleteButton from "@/components/quest-delete-button";
+import QuestCompletionButton from "@/components/quest-completion-button";
 
 type Quest = {
   id: string;
@@ -263,33 +264,69 @@ export default async function QuestDetails({
             </div>
           </section>
 
-                    {session?.user.id === quest.userId ? (
-            quest.status === "open" ? (
-              <QuestDeleteButton questId={quest.id} />
-            ) : (
-              <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
-                <h2 className="text-lg font-black text-[#192b20]">
-                  Your SideQuest
-                </h2>
+          
+{session?.user.id === quest.userId ? (
+  quest.status === "open" ? (
+    <QuestDeleteButton questId={quest.id} />
+  ) : quest.status === "in_progress" ? (
+    <QuestCompletionButton questId={quest.id} />
+  ) : quest.status === "completed" ? (
+    <div className="mt-8 rounded-2xl border border-green-100 bg-green-50 p-6">
+      <h2 className="text-lg font-black text-[#192b20]">
+        SideQuest Completed!
+      </h2>
 
-                <p className="mt-2 text-sm text-gray-600">
-                  This SideQuest is currently {quest.status.replace("_", " ")}.
-                  Only open SideQuests can be deleted.
-                </p>
-              </div>
-            )
-          ) : acceptedApplication ? (
-            <QuestCancellationButton questId={quest.id} />
-          ) : (
-            <QuestApplicationForm
-              questId={quest.id}
-              email={session?.user.email ?? ""}
-              initialName={session?.user.name ?? ""}
-              isLoggedIn={!!session}
-              isOwner={false}
-              isAvailable={quest.status === "open"}
-            />
-          )}
+      <p className="mt-2 text-sm leading-6 text-gray-600">
+        This SideQuest has been marked as completed successfully.
+      </p>
+    </div>
+  ) : (
+    <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+      <h2 className="text-lg font-black text-[#192b20]">
+        Your SideQuest
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-600">
+        This SideQuest has been cancelled.
+      </p>
+    </div>
+  )
+) : acceptedApplication ? (
+  quest.status === "in_progress" ? (
+    <QuestCancellationButton questId={quest.id} />
+  ) : quest.status === "completed" ? (
+    <div className="mt-8 rounded-2xl border border-green-100 bg-green-50 p-6">
+      <h2 className="text-lg font-black text-[#192b20]">
+        Congratulations! SideQuest Completed
+      </h2>
+
+      <p className="mt-2 text-sm leading-6 text-gray-600">
+        The poster has marked this SideQuest as completed.
+        Your completed activity will be reflected in your profile.
+      </p>
+    </div>
+  ) : (
+    <div className="mt-8 rounded-2xl border border-gray-100 bg-gray-50 p-6">
+      <h2 className="text-lg font-black text-[#192b20]">
+        SideQuest Unavailable
+      </h2>
+
+      <p className="mt-2 text-sm text-gray-600">
+        This SideQuest is no longer available.
+      </p>
+    </div>
+  )
+) : (
+  <QuestApplicationForm
+    questId={quest.id}
+    email={session?.user.email ?? ""}
+    initialName={session?.user.name ?? ""}
+    isLoggedIn={!!session}
+    isOwner={false}
+    isAvailable={quest.status === "open"}
+  />
+)}
+
         </div>
       </div>
 

@@ -14,6 +14,7 @@ type Activity = {
   location: string;
   taskTime: string;
   applicationStatus: string;
+  questStatus: string;
   posterName: string;
   applicationCreatedAt: number;
 };
@@ -89,6 +90,7 @@ export default async function ActivitiesPage() {
         quests.location,
         quests.time AS taskTime,
         quest_applications.status AS applicationStatus,
+        quests.status AS questStatus,
         quest_applications.createdAt AS applicationCreatedAt,
         "user".name AS posterName
       FROM quest_applications
@@ -162,8 +164,8 @@ export default async function ActivitiesPage() {
             activities.map((activity) => {
               const displayStatus =
                 activity.applicationStatus === "cancelled"
-                  ? "cancelled"
-                  : "in_progress";
+                ? "cancelled"
+                : activity.questStatus;
 
               return (
                 <article
