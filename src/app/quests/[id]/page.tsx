@@ -1,12 +1,13 @@
-
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
+import QuestApplicationForm from "@/components/quest-application-form";
 
 type Quest = {
   id: string;
+  userId: string;
   title: string;
   description: string;
   category: string;
@@ -71,6 +72,7 @@ export default async function QuestDetails({
     .prepare(`
       SELECT
         quests.id,
+        quests.userId,
         quests.title,
         quests.description,
         quests.category,
@@ -245,16 +247,14 @@ export default async function QuestDetails({
             </div>
           </section>
 
-          {/* Application placeholder */}
-          <section className="mt-8 rounded-2xl bg-[#192b20] p-6 text-white">
-            <h2 className="text-lg font-black">
-              Interested in this SideQuest?
-            </h2>
-
-            <p className="mt-2 text-sm leading-6 text-gray-300">
-              Applications will be available soon. Stay tuned!
-            </p>
-          </section>
+          <QuestApplicationForm
+            questId={quest.id}
+            email={session?.user.email ?? ""}
+            initialName={session?.user.name ?? ""}
+            isLoggedIn={!!session}
+            isOwner={session?.user.id === quest.userId}
+            isAvailable={quest.status === "open"}
+          />
         </div>
       </div>
 
