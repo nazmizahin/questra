@@ -3,6 +3,7 @@ import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
 import NotificationBell from "@/components/notification-bell";
+import UnreadMessageBadge from "@/components/unread-message-badge";
 
 type Quest = {
   id: string;
@@ -114,8 +115,12 @@ const quests = questResult.results;
             <a href="/home" className="text-sm font-bold text-[#77a92d]">
               Home
             </a>
-			      <a href="/messages" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
+			      <a
+              href="/messages"
+              className="flex items-center text-sm font-semibold text-gray-500 hover:text-[#77a92d]"
+            >
               Messages
+              {session && <UnreadMessageBadge />}
             </a>
             <a href="/post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
               Post
@@ -328,7 +333,13 @@ const quests = questResult.results;
         }`}
       >
         <span className="text-xl leading-6">{item.icon}</span>
-        <span>{item.label}</span>
+
+        <span className="flex items-center">
+          {item.label}
+          {item.label === "Messages" && session && (
+        <UnreadMessageBadge />
+        )}
+        </span>
       </a>
     ))}
   </div>

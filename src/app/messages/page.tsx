@@ -53,14 +53,6 @@ export default async function MessagesPage() {
           >
             ← Back to Home
           </a>
-
-          <h1 className="mt-5 text-3xl font-black tracking-tight text-[#192b20] sm:text-4xl">
-            Messages
-          </h1>
-
-          <p className="mt-2 text-sm leading-6 text-gray-500">
-            Chat with students about your accepted SideQuest applications.
-          </p>
         </div>
 
         {session ? (
