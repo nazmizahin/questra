@@ -1,9 +1,4 @@
-import { headers } from "next/headers";
-import { getAuth } from "@/lib/auth";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
-import AccountMenu from "@/components/account-menu";
-import NotificationBell from "@/components/notification-bell";
-import UnreadMessageBadge from "@/components/unread-message-badge";
+﻿import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 type Quest = {
   id: string;
@@ -46,25 +41,8 @@ function getPostedTime(timestamp: number) {
   return `${days} ${days === 1 ? "day" : "days"} ago`;
 }
 
-const navigation = [
-  { label: "Home", href: "/home", icon: "⌂" },
-  { label: "Messages", href: "/messages", icon: "✉" },
-  { label: "Post", href: "/post", icon: "+" },
-  { label: "Activities", href: "/activities", icon: "▤" },
-];
-
   export default async function Home() {
-  const requestHeaders = await headers();
-
-  const auth = getAuth();
-
-  const session = await auth.api.getSession({
-    headers: requestHeaders,
-  });
-
-  const isLoggedIn = !!session;
-
-  // Connect to the local Cloudflare D1 database
+// Connect to the local Cloudflare D1 database
 const { env } = getCloudflareContext();
 
 const db = env.questra_db;
@@ -98,75 +76,8 @@ const quests = questResult.results;
       id="home"
       className="min-h-screen bg-[#f7f8f5] pb-24 text-[#17251d] md:pb-0"
     >
-      {/* Top navigation */}
-      <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="#home" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c5f36b] text-xl font-black">
-              Q
-            </div>
-            <span className="text-2xl font-black tracking-tight">
-              Questra<span className="text-[#91c93e]">.</span>
-            </span>
-          </a>
-
-          {/* Desktop navigation */}
-          <nav className="hidden items-center gap-10 md:flex">
-            <a href="/home" className="text-sm font-bold text-[#77a92d]">
-              Home
-            </a>
-			      <a
-              href="/messages"
-              className="flex items-center text-sm font-semibold text-gray-500 hover:text-[#77a92d]"
-            >
-              Messages
-              {session && <UnreadMessageBadge />}
-            </a>
-            <a href="/post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">
-              Post
-            </a>
-            <a href="/activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
-              Activities
-            </a>
-          
-
-          </nav>
-
-
-
-		  {/* Top-right account area */}
-<div className="flex items-center gap-3">
-  {session ? (
-    <>
-      <NotificationBell />
-
-      <AccountMenu
-        name={session.user.name}
-        email={session.user.email}
-      />
-    </>
-  ) : (
-    <>
-      <a
-        href="/login"
-        className="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-[#192b20] transition hover:bg-gray-50"
-      >
-        Log in
-      </a>
-
-      <a
-        href="/register"
-        className="rounded-full bg-[#c5f36b] px-5 py-2.5 text-sm font-bold text-[#192b20] transition hover:bg-[#b4e45a]"
-      >
-        Sign up
-      </a>
-    </>
-  )}
-</div>
-        </div>
-      </header>
-
-      {/* Main content */}
+      
+{/* Main content */}
       <div className="mx-auto max-w-5xl space-y-9 px-5 py-8 lg:px-8">
 
         {/* Hero section with How Questra Works */}
@@ -319,35 +230,10 @@ const quests = questResult.results;
 )}
       </div>
 
-      {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-gray-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur md:hidden">
-  <div className="mx-auto flex max-w-lg items-center justify-around">
-    {navigation.map((item) => (
-      <a
-        key={item.label}
-        href={item.href}
-        className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-1 text-[10px] font-semibold transition ${
-          item.label === "Home"
-            ? "text-[#77a92d]"
-            : "text-gray-400 hover:text-[#77a92d]"
-        }`}
-      >
-        <span className="text-xl leading-6">{item.icon}</span>
-
-        <span className="flex items-center">
-          {item.label}
-          {item.label === "Messages" && session && (
-        <UnreadMessageBadge />
-        )}
-        </span>
-      </a>
-    ))}
-  </div>
-</nav>
-
-      {/* Footer */}
+      
+{/* Footer */}
       <footer className="border-t border-gray-200 bg-white px-5 py-6 text-center text-xs text-gray-400">
-        © 2026 Questra. Made for students, by students.
+        Â© 2026 Questra. Made for students, by students.
       </footer>
     </main>
   );

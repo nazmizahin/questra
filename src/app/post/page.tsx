@@ -1,9 +1,8 @@
-
+﻿
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 
 export default function PostPage() {
   const router = useRouter();
@@ -89,14 +88,8 @@ export default function PostPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 px-4 py-10">
+    <main className="min-h-screen bg-gray-50 px-4 py-10 pb-24 md:pb-10">
       <div className="mx-auto max-w-2xl">
-        <Link
-          href="/"
-          className="mb-6 inline-flex items-center text-sm font-medium text-gray-600 hover:text-gray-900"
-        >
-          ← Back to Home
-        </Link>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="mb-8">
@@ -282,3 +275,5 @@ export default function PostPage() {
     </main>
   );
 }
+
+

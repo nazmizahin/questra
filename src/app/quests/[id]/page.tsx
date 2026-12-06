@@ -1,8 +1,7 @@
-import { headers } from "next/headers";
+﻿import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import AccountMenu from "@/components/account-menu";
 import QuestApplicationForm from "@/components/quest-application-form";
 import QuestCancellationButton from "@/components/quest-cancellation-button";
 import QuestDeleteButton from "@/components/quest-delete-button";
@@ -113,46 +112,7 @@ export default async function QuestDetails({
     : null;
 
   return (
-    <main className="min-h-screen bg-[#f7f8f5] pb-16 text-[#17251d]">
-      {/* Top navigation */}
-      <header className="sticky top-0 z-40 border-b border-gray-200/80 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c5f36b] text-xl font-black">
-              Q
-            </div>
-
-            <span className="text-2xl font-black tracking-tight">
-              Questra<span className="text-[#91c93e]">.</span>
-            </span>
-          </a>
-
-          <div className="flex items-center gap-3">
-            {session ? (
-              <AccountMenu
-                name={session.user.name}
-                email={session.user.email}
-              />
-            ) : (
-              <>
-                <a
-                  href="/login"
-                  className="rounded-full border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-[#192b20] transition hover:bg-gray-50"
-                >
-                  Log in
-                </a>
-
-                <a
-                  href="/register"
-                  className="rounded-full bg-[#c5f36b] px-5 py-2.5 text-sm font-bold text-[#192b20] transition hover:bg-[#b4e45a]"
-                >
-                  Sign up
-                </a>
-              </>
-            )}
-          </div>
-        </div>
-      </header>
+    <main className="min-h-screen bg-[#f7f8f5] pb-24 text-[#17251d] md:pb-16">
 
       {/* Quest details */}
       <div className="mx-auto max-w-4xl px-5 py-10 lg:px-8">
@@ -160,7 +120,7 @@ export default async function QuestDetails({
           href="/"
           className="inline-flex items-center gap-2 text-sm font-bold text-gray-500 transition hover:text-[#77a92d]"
         >
-          ← Back to available quests
+          Back to available quests
         </a>
 
         <div className="mt-7 rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm sm:p-9">
@@ -332,7 +292,7 @@ export default async function QuestDetails({
 
       {/* Footer */}
       <footer className="border-t border-gray-200 bg-white px-5 py-6 text-center text-xs text-gray-400">
-        © 2026 Questra. Made for students, by students.
+        Â© 2026 Questra. Made for students, by students.
       </footer>
     </main>
   );

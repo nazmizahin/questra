@@ -1,8 +1,7 @@
-import ProfileEditor from "@/components/profile-editor";
+﻿import ProfileEditor from "@/components/profile-editor";
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import AccountMenu from "@/components/account-menu";
 
 type PostedQuest = {
   id: string;
@@ -56,7 +55,7 @@ export default async function ProfilePage() {
 
   if (!session) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f8f5] px-5">
+      <main className="flex min-h-screen items-center justify-center bg-[#f7f8f5] px-5 pb-24 md:pb-0">
         <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 text-center">
           <h1 className="text-2xl font-black text-[#192b20]">
             Sign in to view your profile
@@ -138,24 +137,7 @@ export default async function ProfilePage() {
   const initial = session.user.name.trim().charAt(0).toUpperCase() || "U";
 
   return (
-    <main className="min-h-screen bg-[#f7f8f5] pb-12 text-[#17251d]">
-      <header className="border-b border-gray-200/80 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <a href="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#c5f36b] text-xl font-black">
-              Q
-            </div>
-            <span className="text-2xl font-black tracking-tight">
-              Questra<span className="text-[#91c93e]">.</span>
-            </span>
-          </a>
-
-          <AccountMenu
-            name={session.user.name}
-            email={session.user.email}
-          />
-        </div>
-      </header>
+    <main className="min-h-screen bg-[#f7f8f5] pb-24 text-[#17251d] md:pb-12">
 
       <div className="mx-auto max-w-5xl space-y-8 px-5 py-10 lg:px-8">
         <section>
@@ -274,7 +256,7 @@ export default async function ProfilePage() {
                       href={`/quests/${quest.id}`}
                       className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
                     >
-                      View Quest →
+                      View Quest â†’
                     </a>
                   </div>
                 </article>
