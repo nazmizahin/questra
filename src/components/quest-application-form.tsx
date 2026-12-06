@@ -131,7 +131,7 @@ export default function QuestApplicationForm({
               onClick={() => setShowForm(true)}
               className="mt-5 w-full rounded-full bg-[#c5f36b] px-6 py-3 text-sm font-black text-[#192b20] transition hover:bg-[#b4e45a] sm:w-auto"
             >
-              Take This Job →
+              Take This Job
             </button>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">

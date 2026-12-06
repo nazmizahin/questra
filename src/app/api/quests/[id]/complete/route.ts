@@ -39,54 +39,82 @@ export async function POST(
     const notificationId = crypto.randomUUID();
 
     // 4. Complete the SideQuest and notify its accepted applicant.
-    const results = await db.batch([
-      db.prepare(`
-        UPDATE quests
-        SET status = 'completed',
-            updatedAt = ?
-        WHERE id = ?
-          AND userId = ?
-          AND status = 'in_progress'
-      `).bind(now, id, session.user.id),
+    
+const results = await db.batch([
+  // 1. Complete the SideQuest.
+  db.prepare(`
+    UPDATE quests
+    SET status = 'completed',
+        updatedAt = ?
+    WHERE id = ?
+      AND userId = ?
+      AND status = 'in_progress'
+  `).bind(now, id, session.user.id),
 
-      db.prepare(`
-        INSERT INTO notifications (
-          id,
-          userId,
-          actorId,
-          questId,
-          type,
-          title,
-          message,
-          isRead,
-          createdAt
-        )
-        SELECT
-          ?,
-          quest_applications.userId,
-          quests.userId,
-          quests.id,
-          'job_completed',
-          'SideQuest completed!',
-          'Your SideQuest "' || quests.title || '" has been marked as completed.',
-          0,
-          ?
+  // 2. Mark the associated conversation as completed.
+  db.prepare(`
+    UPDATE conversations
+    SET status = 'completed',
+        updatedAt = ?
+    WHERE questId = ?
+      AND posterId = ?
+      AND status = 'active'
+      AND EXISTS (
+        SELECT 1
+        FROM quest_applications
+        WHERE quest_applications.id = conversations.applicationId
+          AND quest_applications.questId = ?
+          AND quest_applications.status = 'accepted'
+      )
+      AND EXISTS (
+        SELECT 1
         FROM quests
-        INNER JOIN quest_applications
-          ON quest_applications.questId = quests.id
-        WHERE quests.id = ?
-          AND quests.userId = ?
+        WHERE quests.id = conversations.questId
           AND quests.status = 'completed'
           AND quests.updatedAt = ?
-          AND quest_applications.status = 'accepted'
-      `).bind(
-        notificationId,
-        now,
-        id,
-        session.user.id,
-        now
-      ),
-    ]);
+      )
+  `).bind(now, id, session.user.id, id, now),
+
+  // 3. Notify the accepted applicant.
+  db.prepare(`
+    INSERT INTO notifications (
+      id,
+      userId,
+      actorId,
+      questId,
+      type,
+      title,
+      message,
+      isRead,
+      createdAt
+    )
+    SELECT
+      ?,
+      quest_applications.userId,
+      quests.userId,
+      quests.id,
+      'job_completed',
+      'SideQuest completed!',
+      'Your SideQuest "' || quests.title || '" has been marked as completed.',
+      0,
+      ?
+    FROM quests
+    INNER JOIN quest_applications
+      ON quest_applications.questId = quests.id
+    WHERE quests.id = ?
+      AND quests.userId = ?
+      AND quests.status = 'completed'
+      AND quests.updatedAt = ?
+      AND quest_applications.status = 'accepted'
+  `).bind(
+    notificationId,
+    now,
+    id,
+    session.user.id,
+    now
+  ),
+]);
+
 
     // 5. Handle unsuccessful updates.
     if (results[0].meta.changes !== 1) {

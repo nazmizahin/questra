@@ -46,8 +46,8 @@ function getPostedTime(timestamp: number) {
 }
 
 const navigation = [
-  { label: "Home", href: "#home", icon: "⌂" },
-  { label: "Messages", href: "#messages", icon: "✉" },
+  { label: "Home", href: "/home", icon: "⌂" },
+  { label: "Messages", href: "/messages", icon: "✉" },
   { label: "Post", href: "/post", icon: "+" },
   { label: "Activities", href: "/activities", icon: "▤" },
 ];
@@ -111,10 +111,10 @@ const quests = questResult.results;
 
           {/* Desktop navigation */}
           <nav className="hidden items-center gap-10 md:flex">
-            <a href="#home" className="text-sm font-bold text-[#77a92d]">
+            <a href="/home" className="text-sm font-bold text-[#77a92d]">
               Home
             </a>
-			<a href="#messages" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
+			      <a href="/messages" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
               Messages
             </a>
             <a href="/post" className="text-sm font-bold text-gray-700 hover:text-[#77a92d]">

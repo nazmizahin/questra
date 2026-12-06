@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import AccountMenu from "@/components/account-menu";
+import ActivitiesTabs from "@/components/activities-tabs";
 
 type Activity = {
   applicationId: string;
@@ -19,25 +20,45 @@ type Activity = {
   applicationCreatedAt: number;
 };
 
+type PostedQuest = {
+  questId: string;
+  title: string;
+  description: string;
+  category: string;
+  payment: number;
+  location: string;
+  taskTime: string;
+  questStatus: string;
+  createdAt: number;
+};
+
 function getStatusStyle(status: string) {
   switch (status) {
+    case "open":
+      return "bg-green-100 text-green-700";
+    case "in_progress":
+      return "bg-blue-100 text-blue-700";
     case "completed":
       return "bg-green-100 text-green-700";
     case "cancelled":
       return "bg-red-100 text-red-700";
     default:
-      return "bg-blue-100 text-blue-700";
+      return "bg-gray-100 text-gray-700";
   }
 }
 
 function getStatusLabel(status: string) {
   switch (status) {
+    case "open":
+      return "Open";
+    case "in_progress":
+      return "In Progress";
     case "completed":
       return "Completed";
     case "cancelled":
       return "Cancelled";
     default:
-      return "In Progress";
+      return status;
   }
 }
 
@@ -61,7 +82,7 @@ export default async function ActivitiesPage() {
           </h1>
 
           <p className="mt-3 text-sm leading-6 text-gray-500">
-            Log in to track the SideQuests you have secured.
+            Log in to track the SideQuests you have posted and applied for.
           </p>
 
           <a
@@ -78,7 +99,30 @@ export default async function ActivitiesPage() {
   const { env } = getCloudflareContext();
   const db = env.questra_db;
 
-  const result = await db
+  // Retrieve SideQuests posted by the logged-in user.
+  const postedResult = await db
+    .prepare(`
+      SELECT
+        id AS questId,
+        title,
+        description,
+        category,
+        payment,
+        location,
+        time AS taskTime,
+        status AS questStatus,
+        createdAt
+      FROM quests
+      WHERE userId = ?
+      ORDER BY createdAt DESC
+    `)
+    .bind(session.user.id)
+    .all<PostedQuest>();
+
+  const postedQuests = postedResult.results;
+
+  // Retrieve SideQuests the logged-in user has applied for.
+  const applicationResult = await db
     .prepare(`
       SELECT
         quest_applications.id AS applicationId,
@@ -105,7 +149,7 @@ export default async function ActivitiesPage() {
     .bind(session.user.id)
     .all<Activity>();
 
-  const activities = result.results;
+  const activities = applicationResult.results;
 
   return (
     <main className="min-h-screen bg-[#f7f8f5] pb-12 text-[#17251d]">
@@ -134,140 +178,21 @@ export default async function ActivitiesPage() {
 
         {/* Page heading */}
         <section>
-
           <h1 className="mt-2 text-3xl font-black tracking-tight text-[#192b20] sm:text-4xl">
             My Activities
           </h1>
 
           <p className="mt-3 max-w-xl text-sm leading-7 text-gray-500">
-            Keep track of the SideQuests you have secured and their progress.
+            Manage the SideQuests you have posted and keep track of the ones you have secured.
           </p>
         </section>
 
-        {/* Activity count */}
-        <section className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-black text-[#192b20]">
-              Your SideQuests
-            </h2>
+        {/* Activities tabs */}
+        <ActivitiesTabs
+          postedQuests={postedQuests}
+          activities={activities}
+        />
 
-            <p className="mt-1 text-sm text-gray-500">
-              SideQuests you have successfully applied for.
-            </p>
-          </div>
-
-        </section>
-
-        {/* Activity cards */}
-        <section className="space-y-4">
-          {activities.length > 0 ? (
-            activities.map((activity) => {
-              const displayStatus =
-                activity.applicationStatus === "cancelled"
-                ? "cancelled"
-                : activity.questStatus;
-
-              return (
-                <article
-                  key={activity.applicationId}
-                  className="rounded-2xl border border-gray-200/80 bg-white p-5 sm:p-6"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-3 flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#f0f5e9] px-3 py-1 text-xs font-bold text-[#648d35]">
-                          {activity.category}
-                        </span>
-
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${getStatusStyle(displayStatus)}`}
-                        >
-                          {getStatusLabel(displayStatus)}
-                        </span>
-                      </div>
-
-                      <h3 className="text-lg font-bold tracking-tight text-[#192b20]">
-                        {activity.title}
-                      </h3>
-
-                      <p className="mt-2 text-sm leading-6 text-gray-500">
-                        {activity.description}
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <p className="text-xs font-medium text-gray-400">
-                        PAYMENT
-                      </p>
-
-                      <p className="mt-1 text-2xl font-black text-[#659b2c]">
-                        RM{Number(activity.payment).toFixed(2)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid gap-3 border-t border-gray-100 pt-4 sm:grid-cols-2">
-                    <div>
-                      <p className="text-xs font-medium text-gray-400">
-                        POSTED BY
-                      </p>
-
-                      <p className="mt-1 text-sm font-bold text-[#192b20]">
-                        {activity.posterName}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium text-gray-400">
-                        LOCATION
-                      </p>
-
-                      <p className="mt-1 text-sm font-bold text-[#192b20]">
-                        {activity.location}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium text-gray-400">
-                        TASK DEADLINE
-                      </p>
-
-                      <p className="mt-1 text-sm font-bold text-[#192b20]">
-                        {activity.taskTime}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 flex justify-end border-t border-gray-100 pt-4">
-                    <a
-                      href={`/quests/${activity.questId}`}
-                      className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
-                    >
-                      View Quest →
-                    </a>
-                  </div>
-                </article>
-              );
-            })
-          ) : (
-            <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-6 py-14 text-center">
-              <h3 className="text-lg font-bold text-gray-800">
-                No activities yet
-              </h3>
-
-              <p className="mt-2 text-sm leading-6 text-gray-500">
-                Once you successfully secure a SideQuest, it will appear here.
-              </p>
-
-              <a
-                href="/"
-                className="mt-5 inline-block rounded-full bg-[#c5f36b] px-6 py-3 text-sm font-bold text-[#192b20] transition hover:bg-[#b4e45a]"
-              >
-                Explore SideQuests
-              </a>
-            </div>
-          )}
-        </section>
       </div>
     </main>
   );
