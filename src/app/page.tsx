@@ -50,7 +50,6 @@ const navigation = [
   { label: "Messages", href: "#messages", icon: "✉" },
   { label: "Post", href: "/post", icon: "+" },
   { label: "Activities", href: "/activities", icon: "▤" },
-  { label: "Notifications", href: "#notifications", icon: "🔔" },
 ];
 
   export default async function Home() {
@@ -124,9 +123,8 @@ const quests = questResult.results;
             <a href="/activities" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
               Activities
             </a>
-			      <a href="#notifications" className="text-sm font-semibold text-gray-500 hover:text-[#77a92d]">
-			        Notifications
-			      </a>
+          
+
           </nav>
 
 
@@ -254,7 +252,7 @@ const quests = questResult.results;
 
           <div className="shrink-0 text-right">
             <p className="text-xs font-medium text-gray-400">
-              PAYMENT
+              PAYMENT (QR/Cash)
             </p>
 
             <p className="mt-1 text-2xl font-black text-[#659b2c]">
@@ -284,7 +282,7 @@ const quests = questResult.results;
   href={`/quests/${quest.id}`}
   className="rounded-full bg-[#192b20] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#314c38]"
 >
-  View Quest →
+  View Quest
 </a>
         </div>
       </article>
