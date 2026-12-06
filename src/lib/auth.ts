@@ -1,5 +1,11 @@
+import { admin } from "better-auth/plugins";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { betterAuth } from "better-auth";
+
+const DEMO_EMAILS = new Set([
+  "judge1@questra.test",
+  "judge2@questra.test",
+]);
 
 export function getAuth() {
   const { env } = getCloudflareContext();
@@ -26,12 +32,13 @@ export function getAuth() {
     secret,
     baseURL,
 
-    // Email/password authentication is disabled
     emailAndPassword: {
-      enabled: false,
+      enabled: true,
+      disableSignUp: true,
     },
 
-    // Google OAuth authentication
+    plugins: [admin()],
+
     socialProviders: {
       google: {
         clientId: googleClientId,
@@ -40,32 +47,49 @@ export function getAuth() {
       },
     },
 
-    // Validate Google student accounts on the server
     user: {
-      validateUserInfo: async ({ source }) => {
-        if (source.oauth?.providerId !== "google") {
+      validateUserInfo: async ({ source, user }) => {
+        if (source.method === "oauth" && source.oauth?.providerId === "google") {
+          const profile = source.oauth.profile;
+
+          const email =
+            typeof profile?.email === "string"
+              ? profile.email.trim().toLowerCase()
+              : "";
+
+          const isVerifiedGoogleEmail =
+            profile?.email_verified === true;
+
+          const isValidStudentEmail =
+            /^[^\s@]+@student\.iium\.edu\.my$/.test(email);
+
+          if (!isVerifiedGoogleEmail || !isValidStudentEmail) {
+            return {
+              error: "IIUM_STUDENT_EMAIL_REQUIRED",
+              errorDescription:
+                "Please use a verified @student.iium.edu.my Google account.",
+            };
+          }
+
           return;
         }
 
-        const profile = source.oauth.profile;
+        if (source.method === "email-password") {
+          const email =
+            typeof user.email === "string"
+              ? user.email.trim().toLowerCase()
+              : "";
 
-        const email =
-          typeof profile?.email === "string"
-            ? profile.email.trim().toLowerCase()
-            : "";
-
-        const isVerifiedGoogleEmail =
-          profile?.email_verified === true;
-
-        const isValidStudentEmail =
-          /^[^\s@]+@student\.iium\.edu\.my$/.test(email);
-
-        if (!isVerifiedGoogleEmail || !isValidStudentEmail) {
-          return {
-            error: "IIUM_STUDENT_EMAIL_REQUIRED",
-            errorDescription:
-              "Please use a verified @student.iium.edu.my Google account.",
-          };
+          if (
+            source.action === "create-user" &&
+            !DEMO_EMAILS.has(email)
+          ) {
+            return {
+              error: "DEMO_ACCOUNT_ONLY",
+              errorDescription:
+                "Email and password registration is restricted to approved demo accounts.",
+            };
+          }
         }
       },
     },

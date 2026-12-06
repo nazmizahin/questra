@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,6 +8,9 @@ import { authClient } from "@/lib/auth-client";
 export default function LoginPage() {
   const [error, setError] = useState("");
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   async function handleGoogleSignIn() {
     setError("");
@@ -27,6 +31,30 @@ export default function LoginPage() {
     } catch {
       setError("Something went wrong with Google Sign-In. Please try again.");
       setGoogleLoading(false);
+    }
+  }
+
+  async function handleDemoSignIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setDemoLoading(true);
+
+    try {
+      const { error: authError } = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+        callbackURL: "/",
+      });
+
+      if (authError) {
+        setError(
+          authError.message || "Unable to sign in. Please check your credentials."
+        );
+        setDemoLoading(false);
+      }
+    } catch {
+      setError("Something went wrong. Please try again.");
+      setDemoLoading(false);
     }
   }
 
@@ -53,7 +81,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            disabled={googleLoading}
+            disabled={googleLoading || demoLoading}
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <svg
@@ -77,13 +105,94 @@ export default function LoginPage() {
               />
               <path
                 fill="#34A853"
-                d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
+                d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15-1.45-4.92-2.3-8.18-2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
                 transform="translate(0 -4)"
               />
             </svg>
 
             {googleLoading ? "Connecting to Google..." : "Continue with Google"}
           </button>
+
+          <p className="mt-3 text-center text-xs text-gray-400">
+            For IIUM students with a verified @student.iium.edu.my account.
+          </p>
+
+          <div className="my-7 flex items-center gap-3">
+            <div className="h-px flex-1 bg-gray-200" />
+            <span className="text-xs font-medium uppercase tracking-wider text-gray-400">
+              OR
+            </span>
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+
+          <div className="mb-4">
+            <h2 className="text-sm font-bold text-gray-800">
+              Judge Demo Access
+            </h2>
+            <p className="mt-1 text-xs text-gray-500">
+              Sign in using the demo credentials provided for evaluation.
+              <div>
+              <p className="font-semibold text-gray-700">Judge Account 1</p>
+              <p>Email: judge1@questra.test</p>
+              <p>Password: judge1questra</p>
+              </div>
+              <div>
+              <p className="font-semibold text-gray-700">Judge Account 2</p>
+              <p>Email: judge2@questra.test</p>
+              <p>Password: judge2questra</p>
+              </div>
+            </p>
+          </div>
+
+          <form onSubmit={handleDemoSignIn} className="space-y-3">
+            <div>
+              <label
+                htmlFor="demo-email"
+                className="mb-1.5 block text-sm font-medium text-gray-700"
+              >
+                Demo email
+              </label>
+              <input
+                id="demo-email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Enter your demo email"
+                disabled={demoLoading || googleLoading}
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#77a92d] focus:ring-2 focus:ring-[#77a92d]/15 disabled:bg-gray-50"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="demo-password"
+                className="mb-1.5 block text-sm font-medium text-gray-700"
+              >
+                Password
+              </label>
+              <input
+                id="demo-password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                disabled={demoLoading || googleLoading}
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-[#77a92d] focus:ring-2 focus:ring-[#77a92d]/15 disabled:bg-gray-50"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={demoLoading || googleLoading || !email || !password}
+              className="w-full rounded-xl bg-[#77a92d] px-4 py-3.5 text-sm font-semibold text-white transition hover:bg-[#679526] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {demoLoading ? "Signing in..." : "Sign in to Demo"}
+            </button>
+          </form>
 
           {error && (
             <div
@@ -93,10 +202,6 @@ export default function LoginPage() {
               {error}
             </div>
           )}
-
-          <p className="mt-5 text-center text-xs text-gray-400">
-            Sign in using your verified @student.iium.edu.my Google account.
-          </p>
 
           <p className="mt-7 text-center text-sm text-gray-500">
             Don't have an account?{" "}

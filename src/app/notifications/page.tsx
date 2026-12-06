@@ -21,10 +21,6 @@ export default async function NotificationsPage() {
           <h1 className="mt-5 text-3xl font-black tracking-tight text-[#192b20] sm:text-4xl">
             Notifications
           </h1>
-
-          <p className="mt-2 text-sm leading-6 text-gray-500">
-            Stay updated on applications and the progress of your SideQuests.
-          </p>
         </div>
 
         {session ? (

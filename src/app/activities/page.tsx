@@ -159,7 +159,7 @@ export default async function ActivitiesPage() {
         {/* Page heading */}
         <section>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-[#192b20] sm:text-4xl">
-            My Activities
+            Activities
           </h1>
 
           <p className="mt-3 max-w-xl text-sm leading-7 text-gray-500">
