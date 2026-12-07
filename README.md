@@ -47,4 +47,4 @@ Questra is designed to run on Cloudflare Workers using the OpenNext adapter.
 
 ## Project Status
 
-Currently under development for a hackathon.
+Sucessfully deployed for ILMUCode hackathon.
